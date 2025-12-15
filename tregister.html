@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Register • SOL Trading Hub</title>
+  <style>
+    :root {
+      --accent: #00ff88;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #000 url('bull-bear-trading-2048x2048-13849.png') center/cover no-repeat fixed;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: white;
+    }
+
+    .card {
+      background: rgba(15, 20, 30, 0.96);
+      backdrop-filter: blur(20px);
+      border-radius: 28px;
+      padding: 48px 44px;
+      width: 520px;
+      max-width: 95%;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 36px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      margin-bottom: 32px;
+    }
+
+    .row {
+      display: flex;
+      gap: 14px;
+      margin: 10px 0;
+    }
+
+    input,
+    select {
+      flex: 1;
+      padding: 16px;
+      background: #161b22;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      color: white;
+      font-size: 15px;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.2);
+    }
+
+    label {
+      margin: 16px 0 8px 2px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    button {
+      width: 100%;
+      padding: 18px;
+      margin-top: 28px;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 15px 40px rgba(0, 255, 136, 0.4);
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 15px;
+      color: #94a3b8;
+    }
+
+    .login-link a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .notify {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: rgba(0, 0, 0, 0.75);
+      padding: 16px 22px;
+      border-radius: 12px;
+      font-size: 16px;
+      color: #fff;
+      border: 1px solid rgba(0, 255, 136, 0.4);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.4s ease;
+      max-width: 300px;
+      z-index: 9999;
+    }
+
+    .notify.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .notify.error {
+      border-color: rgba(255, 80, 80, 0.5);
+      background: rgba(120, 0, 0, 0.6);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h1>Create Account</h1>
+    <p class="subtitle">Join SOL Trading Hub – professional analysis & signals</p>
+
+    <div class="row">
+      <input type="text" id="firstName" placeholder="First Name" required>
+      <input type="text" id="lastName" placeholder="Last Name" required>
+    </div>
+
+    <div class="row">
+      <input type="email" id="email" placeholder="Email Address" required>
+      <input type="tel" id="phone" placeholder="Phone (optional)">
+    </div>
+
+    <div class="row">
+      <input type="text" id="country" placeholder="Country" required>
+      <input type="text" id="city" placeholder="City">
+    </div>
+
+    <label>Date of Birth</label>
+    <div class="row">
+      <select id="day" required>
+        <option value="" disabled selected>Day</option>
+      </select>
+      <select id="month" required>
+        <option value="" disabled selected>Month</option>
+        <option value="1">January</option>
+        <option value="2">February</option>
+        <option value="3">March</option>
+        <option value="4">April</option>
+        <option value="5">May</option>
+        <option value="6">June</option>
+        <option value="7">July</option>
+        <option value="8">August</option>
+        <option value="9">September</option>
+        <option value="10">October</option>
+        <option value="11">November</option>
+        <option value="12">December</option>
+      </select>
+      <select id="year" required>
+        <option value="" disabled selected>Year</option>
+      </select>
+    </div>
+
+    <input type="text" id="username" placeholder="Choose Username" autocomplete="username" required>
+    <input type="password" id="password" placeholder="Create Strong Password" autocomplete="new-password" required>
+
+    <button id="registerBtn">Create My Account</button>
+
+    <div class="login-link">
+      Already have an account? <a href="index.html">Sign in here</a>
+    </div>
+  </div>
+
+
+  <div class="notify" id="notify"></div>
+
+  <script>
+
+    window.onload = function () {
+      const day = document.getElementById('day');
+      for (let i = 1; i <= 31; i++) {
+        let opt = document.createElement('option');
+        opt.value = i; opt.textContent = i;
+        day.appendChild(opt);
+      }
+
+      const year = document.getElementById('year');
+      for (let i = 2025; i >= 1920; i--) {
+        let opt = document.createElement('option');
+        opt.value = i; opt.textContent = i;
+        year.appendChild(opt);
+      }
+    };
+
+    const STORAGE_KEY = 'sol_trading_users_v2025';
+
+    document.getElementById('registerBtn').addEventListener('click', function () {
+      const userData = {
+        firstName: document.getElementById('firstName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        email: document.getElementById('email').value.toLowerCase().trim(),
+        phone: document.getElementById('phone').value.trim(),
+        country: document.getElementById('country').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        birthDay: document.getElementById('day').value,
+        birthMonth: document.getElementById('month').value,
+        birthYear: document.getElementById('year').value,
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+        registered: new Date().toISOString()
+      };
+
+
+      if (!userData.firstName || !userData.lastName || !userData.email ||
+        !userData.country || !userData.username || !userData.password ||
+        !userData.birthDay || !userData.birthMonth || !userData.birthYear) {
+        showNotify('Please fill in all required fields', 'error');
+        return;
+      }
+
+      if (userData.password.length < 6) {
+        showNotify('Password must be at least 6 characters', 'error');
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+      if (users[userData.username]) {
+        showNotify('This username is already taken', 'error');
+        return;
+      }
+
+
+      users[userData.username] = userData;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+      localStorage.setItem('current_sol_user', userData.username);
+
+      showNotify(`Welcome, ${userData.firstName}! Redirecting...`);
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1500);
+    });
+
+    function showNotify(msg, type = 'success') {
+      const n = document.getElementById('notify');
+      n.textContent = msg;
+      n.className = 'notify ' + (type === 'error' ? 'error' : '');
+      n.classList.add('show');
+      setTimeout(() => n.classList.remove('show'), 4000);
+    }
+  </script>
+
+</body>
+</html>

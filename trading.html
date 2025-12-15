@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOL Trading Hub</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background-color: #0d1117;
+      color: #e6edf3;
+    }
+
+    header {
+      background: url("bull-bear-trading-2048x2048-13849.png") center/cover no-repeat;
+      height: 800px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+    }
+
+    header h1 {
+      font-size: 45px;
+      background: linear-gradient(90deg, #00ff88, #00aaff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      font-size: 20px;
+      color: #ccc;
+    }
+
+    nav {
+      background-color: #161b22;
+      padding: 12px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    nav a {
+      color: #c9d1d9;
+      text-decoration: none;
+      margin: 0 15px;
+      font-weight: bold;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #00ff88;
+    }
+
+    section {
+      margin: 30px auto;
+      width: 90%;
+      max-width: 1000px;
+      background-color: #161b22;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.15);
+    }
+
+    h2 {
+      color: #00ff88;
+      text-align: center;
+    }
+
+    iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
+    footer {
+      background-color: #161b22;
+      text-align: center;
+      padding: 15px;
+      font-size: 14px;
+      color: #8b949e;
+      margin-top: 30px;
+    }
+
+    /* --- BTC/USD & XAU/USD analysis images --- */
+    #myanalysis img {
+      width: 100%;
+      max-width: 1000px;
+      height: auto;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto;
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0, 255, 136, 0.15);
+    }
+
+    .disclaimer {
+      text-align: center;
+      color: #ff5555;
+      margin-top: 15px;
+      font-style: italic;
+    }
+
+    .profile-link {
+      display: block;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .profile-link a {
+      color: #00ff88;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .profile-link a:hover {
+      text-decoration: underline;
+    }
+
+    .link-button {
+      display: inline-block;
+      background: #00ff88;
+      color: #0d1117;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .link-button:hover {
+      background: #00aaff;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+  
+  <script>
+    // If user is NOT logged in → redirect to login page
+    if (!localStorage.getItem('current_sol_user')) {
+      window.location.href = 'index.html';
+    }
+  </script>
+
+  <nav style="background:black; padding:10px; text-align:right;">
+    <!-- Register always stays visible -->
+    <a href="tregister.html" style="color:#00ff88; margin-right:15px; text-decoration:none;">Register</a>
+
+    <!-- Login or Logout (automatically changes) -->
+    <span id="auth-section"></span>
+  </nav>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const authSection = document.getElementById('auth-section');
+      const currentUser = localStorage.getItem('current_sol_user');
+
+      if (currentUser) {
+        // User is logged in → show Logout
+        authSection.innerHTML = `
+        <a href="#" id="logout-link" style="color:#ff5555; font-weight:bold; text-decoration:none;">Logout</a>
+      `;
+
+        document.getElementById('logout-link').addEventListener('click', function (e) {
+          e.preventDefault();
+
+          // Your exact warning message
+          const confirmLogout = confirm("Are you sure you want to log out?\nYou won't be able to access this page again!\nBecause your VIP canceled!");
+
+          if (confirmLogout) {
+            localStorage.removeItem('current_sol_user');
+           
+            window.location.href = 'index.html';
+          }
+        });
+
+      } else {
+        // User is not logged in → show Login
+        authSection.innerHTML = `
+        <a href="index.html" style="color:#00ff88; text-decoration:none;">Login</a>
+      `;
+      }
+    });
+  </script>
+
+  <header>
+    <h1>SOL Trading Hub</h1>
+    <p>BTC/USD & XAU/USD — Analysis for Traders</p>
+  </header>
+  <div id="update-banner" style="display:none;
+     position:fixed; top:70px; left:50%; transform:translateX(-50%);
+     background:#00ff88; color:#0d1117; padding:12px 18px;
+     border-radius:8px; z-index:2000; box-shadow:0 6px 20px rgba(0,0,0,0.35);
+     font-weight:700;">
+    <!-- text will be inserted here by script -->
+  </div>
+
+  <nav>
+    <a href="#btc">BTC/USD</a>
+    <a href="#xau">XAU/USD</a>
+    <a href="#myanalysis">My TradingAnalysis</a>
+    <a href="#forexnews">Forex News</a>
+    <a href="#markethours">Market Hours</a>
+    <a href="#about">About</a>
+    <a href="#carousel">Books</a>
+    <a href="#analysis">My Community</a>
+    <a href="tprofile.html" target="_blank">My Profile</a>
+  </nav>
+
+  <!-- BTC/USD -->
+  <section id="btc">
+    <h2>BTC/USD Live Chart</h2>
+    <iframe
+      src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_btcusd&symbol=BITSTAMP%3ABTCUSD&interval=15&theme=dark&style=1&locale=en"></iframe>
+  </section>
+
+  <!-- XAU/USD -->
+  <section id="xau">
+    <h2>XAU/USD Live Chart</h2>
+    <iframe
+      src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_xauusd&symbol=OANDA%3AXAUUSD&interval=15&theme=dark&style=1&locale=en"></iframe>
+  </section>
+
+  <!-- ==================== MY ANALYSIS SECTION ==================== -->
+<section id="myanalysis" style="text-align:center; padding: 40px 0;">
+  <!-- BTC/USD Analysis -->
+  <h2 style="color:#00ff88;">BTC/USD Analysis</h2>
+  <img id="btc-img" src="" alt="BTC/USD Analysis"
+       style="display:none; max-width:100%; border-radius:10px;"
+       onerror="this.style.display='none'; document.getElementById('btc-img-missing').style.display='block';">
+
+  <!-- Disclaimer -->
+  <p style="color:#ff5555; font-style:italic; margin-top:10px;">
+    ⚠️ Disclaimer: Trading is risky. These analyses reflect only my personal trading decisions. Any risk you take is your responsibility.
+  </p>
+
+  <!-- Update message -->
+  <p id="btc-update-msg" style="color:#00ff88; font-weight:bold; display:none; margin-top:12px;">
+    ✅ BTC/USD Analysis updated!
+  </p>
+
+  <!-- Image missing -->
+  <div id="btc-img-missing" style="display:none; color:#ff7777; margin-top:12px;">
+    Image not found — check file name or location.
+  </div>
+
+  <!-- XAU/USD Analysis -->
+  <h2 style="color:#00ff88; margin-top:40px;">XAU/USD Analysis</h2>
+  <img id="xau-img" src="" alt="XAU/USD Analysis"
+       style="display:none; max-width:100%; border-radius:10px;"
+       onerror="this.style.display='none'; document.getElementById('xau-img-missing').style.display='block';">
+
+  <!-- Disclaimer -->
+  <p style="color:#ff5555; font-style:italic; margin-top:10px;">
+    ⚠️ Disclaimer: Trading is risky. These analyses reflect only my personal trading decisions. Any risk you take is your responsibility.
+  </p>
+
+  <!-- Update message -->
+  <p id="xau-update-msg" style="color:#00ff88; font-weight:bold; display:none; margin-top:12px;">
+    ✅ XAU/USD Analysis updated!
+  </p>
+
+  <!-- Image missing -->
+  <div id="xau-img-missing" style="display:none; color:#ff7777; margin-top:12px;">
+    Image not found — check file name or location.
+  </div>
+</section>
+
+<!-- ==================== IMAGE LOADING SCRIPT ==================== -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Get image elements
+    const btcImg = document.getElementById('btc-img');
+    const xauImg = document.getElementById('xau-img');
+
+    // Retrieve uploaded images from localStorage (from tprofile uploads)
+    const latestBTC = localStorage.getItem('latest_btc_analysis'); // user-uploaded BTC image
+    const latestXAU = localStorage.getItem('latest_xau_analysis'); // user-uploaded XAU image
+
+    // Display images if available
+    if (latestBTC && btcImg) {
+      btcImg.src = latestBTC;
+      btcImg.style.display = 'block';
+    }
+    if (latestXAU && xauImg) {
+      xauImg.src = latestXAU;
+      xauImg.style.display = 'block';
+    }
+  });
+
+  // ==================== UPDATE BANNER FUNCTION ====================
+  const banner = document.getElementById('update-banner');
+  let bannerTimeout = null;
+
+  function showTopBanner(text) {
+    if (!banner) return;
+    banner.textContent = text;
+    banner.style.display = 'block';
+    if (bannerTimeout) clearTimeout(bannerTimeout);
+    bannerTimeout = setTimeout(() => { banner.style.display = 'none'; }, 20000);
+  }
+
+  // ==================== IMAGE UPDATE FUNCTIONS ====================
+  function updateImage(imgId, localKey, newSrc, message) {
+    const img = document.getElementById(imgId);
+    if (!img) return;
+    const last = localStorage.getItem(localKey);
+    img.src = newSrc;
+    img.style.display = 'block';
+    localStorage.setItem(localKey, newSrc);
+    if (last && last !== newSrc) showTopBanner(message);
+  }
+
+  // Update BTC image
+  function updateBTCImage(newSrc) {
+    updateImage('btc-img', 'latest_btc_analysis', newSrc, '✅ BTC/USD analysis updated!');
+  }
+
+  // Update XAU image
+  function updateXAUImage(newSrc) {
+    updateImage('xau-img', 'latest_xau_analysis', newSrc, '✅ XAU/USD analysis updated!');
+  }
+
+  // Expose to global scope
+  window.updateBTCImage = updateBTCImage;
+  window.updateXAUImage = updateXAUImage;
+</script>
+
+
+  <!-- FOREX FACTORY NEWS -->
+  <section id="forexnews"
+    style="margin:40px auto; max-width:1000px; background-color:#161b22; padding:30px; border-radius:12px; box-shadow:0 0 20px rgba(0,255,136,0.15); color:#e6edf3; line-height:1.6;">
+    <h2 style="text-align:center; color:#00ff88;">📊 Forex Market News (Forex Factory)</h2>
+
+    <p style="text-align:center; font-size:16px; margin-bottom:20px;">
+      Stay updated with the latest market-impacting news directly from ForexFactory, one of the most trusted sources for
+      Forex traders worldwide. This section provides comprehensive coverage of important economic events, key financial
+      indicators, and breaking news releases that can influence currency prices.
+    </p>
+
+    <ul style="margin-left:20px; font-size:15px; line-height:1.8;">
+      <li>Interest rate decisions from central banks around the world.</li>
+      <li>Employment reports and labor market data affecting currency movements.</li>
+      <li>Inflation data and Consumer Price Index (CPI) releases.</li>
+      <li>Gross Domestic Product (GDP) releases and economic growth indicators.</li>
+      <li>Central bank announcements and monetary policy statements.</li>
+      <li>Major geopolitical and financial events impacting global markets.</li>
+    </ul>
+
+    <p style="text-align:center; font-size:16px; margin-top:20px;">
+      By following these updates closely, traders can anticipate market volatility, identify potential trading
+      opportunities, and make informed decisions to manage risk and optimize their trading strategies. Whether you are a
+      beginner or an experienced trader, this real-time news feed is essential for staying ahead in the dynamic Forex
+      market.
+    </p>
+
+    <p style="text-align:center; margin-top:20px;">
+      <a href="https://www.forexfactory.com/calendar.php" target="_blank" class="link-button">👉 View Live on
+        ForexFactory</a>
+    </p>
+  </section>
+
+  <!-- BABYPIPS MARKET HOURS -->
+  <section id="markethours"
+    style="margin:40px auto; max-width:1000px; background-color:#161b22; padding:30px; border-radius:12px; box-shadow:0 0 20px rgba(0,255,136,0.15); color:#e6edf3; line-height:1.6;">
+    <h2 style="text-align:center; color:#00ff88;">⏰ Forex Market Hours (Babypips)</h2>
+    <p style="text-align:center; font-size:16px; margin-bottom:20px;">
+      Stay informed about the operational hours of the global Forex market. Understanding when the major trading
+      sessions are open can significantly improve trading decisions.
+    </p>
+    <ul style="margin-left:20px; font-size:15px; line-height:1.8;">
+      <li><b>London Session (08:00 – 17:00 GMT):</b> High liquidity and volatility, key for major currency pairs like
+        EUR/USD, GBP/USD.</li>
+      <li><b>Tokyo Session (00:00 – 09:00 GMT):</b> Best for trading Asian currencies like JPY; generally lower
+        volatility than London.</li>
+      <li><b>New York Session (13:00 – 22:00 GMT):</b> Active session with high liquidity, often sees major
+        market-moving events.</li>
+      <li><b>Sydney Session (22:00 – 07:00 GMT):</b> Overlaps with Tokyo early hours; quieter market, good for lower
+        volatility trading.</li>
+      <li><b>Session Overlaps:</b> London/New York and Tokyo/London overlaps are the most active periods, offering
+        maximum trading opportunities.</li>
+    </ul>
+    <p style="text-align:center; font-size:16px; margin-top:20px;">
+      By knowing these hours, traders can plan strategies effectively, avoid low-activity periods, and focus on
+      high-liquidity sessions for better risk management and trading efficiency.
+    </p>
+    <p style="text-align:center; margin-top:20px;">
+      <a href="https://www.babypips.com/tools/forex-market-hours" target="_blank" class="link-button">👉 View Market
+        Hours on BabyPips</a>
+    </p>
+  </section>
+
+
+  <section id="about"
+    style="margin:40px auto; max-width:1000px; background-color:#161b22; padding:30px; border-radius:12px; box-shadow:0 0 20px rgba(0,255,136,0.15); text-align:center;">
+    <h2 style="color:#00ff88;">About Me & Trading Journey</h2>
+
+    <p style="color:#ccc; margin-top:15px; font-size:16px; line-height:1.6;">
+      Hi, I'm <b>Otamurod</b> — a passionate trader focused on <b>BTC/USD</b> and <b>XAU/USD</b>.
+      I analyze charts, share insights, and help others understand the logic behind each market move.
+      This platform reflects my trading ideas, research, and continuous learning journey.
+    </p>
+
+    <div class="about-slider"
+      style="position:relative; width:100%; max-width:800px; height:450px; margin:25px auto; overflow:hidden; border-radius:12px;">
+      <img src="2PwGwqaKq6llnjtuhHZPhS3V3A.avif" alt="Trading setup" class="about-slide"
+        style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; opacity:1; transition:opacity 1s;">
+      <img src="image-1734229679986.jpeg" alt="Analysis" class="about-slide"
+        style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; opacity:0; transition:opacity 1s;">
+      <img src="Online-Trading-for-Beginners-Key-Tips-to-Get-You-Started-pexels-alesiakozik-6771607.jpg"
+        alt="Market research" class="about-slide"
+        style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; opacity:0; transition:opacity 1s;">
+    </div>
+
+    <p style="color:#ccc; margin-top:20px; font-size:15px;">
+      My goal is simple — to grow, learn, and share knowledge with every trader out there.
+      Stay consistent, stay disciplined, and never stop improving.
+    </p>
+  </section>
+  <!-- ===================== SOL Trading Books 3D Carousel – Scroll Works. ===================== -->
+  <section style="margin:160px auto; max-width:1700px; padding:80px 20px; background:#0a0e17; text-align:center;">
+    <h2 style="color:#00ff88; font-size:52px; font-weight:900; margin-bottom:100px; letter-spacing:2px;">
+      SOL TRADING BOOKS COLLECTION
+    </h2>
+
+    <div class="carousel-3d">
+      <div class="carousel" id="carousel">
+        <!-- 10 books -->
+        <div class="card">
+          <div class="card-inner">
+            <div class="front"><img src="bull-bear-trading-2048x2048-13849.png" alt="SOL 1">
+              <div class="title-overlay">SOL 1</div>
+            </div>
+            <div class="back"><iframe
+                src="Trading books/Candls book 1.pdf#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&messages=0&view=FitH"
+                frameborder="0" allowfullscreen></iframe><button class="close-book">×</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="front"><img src="bull-bear-trading-2048x2048-13849.png" alt="SOL 2">
+              <div class="title-overlay">SOL 2</div>
+            </div>
+            <div class="back"><iframe
+                src="Trading books/Candls book 2.pdf#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&messages=0&view=FitH"
+                frameborder="0" allowfullscreen></iframe><button class="close-book">×</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="front"><img src="bull-bear-trading-2048x2048-13849.png" alt="SOL 3">
+              <div class="title-overlay">SOL 3</div>
+            </div>
+            <div class="back"><iframe
+                src="Trading books/Stock book.pdf#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&messages=0&view=FitH"
+                frameborder="0" allowfullscreen></iframe><button class="close-book">×</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="front"><img src="bull-bear-trading-2048x2048-13849.png" alt="SOL 4">
+              <div class="title-overlay">SOL 4</div>
+            </div>
+            <div class="back"><iframe
+                src="Trading books/Stock book 1.pdf#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&messages=0&view=FitH"
+                frameborder="0" allowfullscreen></iframe><button class="close-book">×</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="front"><img src="bull-bear-trading-2048x2048-13849.png" alt="SOL 5">
+              <div class="title-overlay">SOL 5</div>
+            </div>
+            <div class="back"><iframe
+                src="Trading books/Stock book 2.pdf#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&messages=0&view=FitH"
+                frameborder="0" allowfullscreen></iframe><button class="close-book">×</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="front"><img src="bull-bear-trading-2048x2048-13849.png" alt="SOL 6">
+              <div class="title-overlay">SOL 6</div>
+            </div>
+            <div class="back"><iframe
+                src="Trading books/Stock book 3.pdf#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&messages=0&view=FitH"
+                frameborder="0" allowfullscreen></iframe><button class="close-book">×</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="front"><img src="bull-bear-trading-2048x2048-13849.png" alt="SOL 7">
+              <div class="title-overlay">SOL 7</div>
+            </div>
+            <div class="back"><iframe
+                src="Trading books/Book 01.pdf#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&messages=0&view=FitH"
+                frameborder="0" allowfullscreen></iframe><button class="close-book">×</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="front"><img src="bull-bear-trading-2048x2048-13849.png" alt="SOL 8">
+              <div class="title-overlay">SOL 8</div>
+            </div>
+            <div class="back"><iframe
+                src="Trading books/Book 02.pdf#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&messages=0&view=FitH"
+                frameborder="0" allowfullscreen></iframe><button class="close-book">×</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="front"><img src="bull-bear-trading-2048x2048-13849.png" alt="SOL 9">
+              <div class="title-overlay">SOL 9</div>
+            </div>
+            <div class="back"><iframe
+                src="Trading books/Book 03.pdf#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&messages=0&view=FitH"
+                frameborder="0" allowfullscreen></iframe><button class="close-book">×</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="front"><img src="bull-bear-trading-2048x2048-13849.png" alt="SOL 10">
+              <div class="title-overlay">SOL 10</div>
+            </div>
+            <div class="back"><iframe
+                src="Trading books/Book 04.pdf#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&messages=0&view=FitH"
+                frameborder="0" allowfullscreen></iframe><button class="close-book">×</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:80px;">
+      <button class="nav-btn" id="prev">◄ PREVIOUS</button>
+      <button class="nav-btn" id="next">NEXT ►</button>
+    </div>
+
+    <p style="color:#666; margin-top:30px; font-size:16px;">
+      ← → arrows • mouse wheel • trackpad swipe • normal page scroll works!
+    </p>
+  </section>
+
+  <style>
+    .carousel-3d {
+      perspective: 3500px;
+      height: 780px;
+      position: relative;
+      overflow: hidden;
+      touch-action: pan-y pinch-zoom;
+    }
+
+    .carousel {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 1.3s cubic-bezier(0.7, 0, 0.3, 1);
+    }
+
+    .card {
+      position: absolute;
+      width: 420px;
+      height: 600px;
+      left: 50%;
+      top: 50%;
+      margin-left: -210px;
+      margin-top: -300px;
+      cursor: pointer;
+    }
+
+    .card:nth-child(1) {
+      transform: rotateY(0deg) translateZ(900px);
+    }
+
+    .card:nth-child(2) {
+      transform: rotateY(36deg) translateZ(900px);
+    }
+
+    .card:nth-child(3) {
+      transform: rotateY(72deg) translateZ(900px);
+    }
+
+    .card:nth-child(4) {
+      transform: rotateY(108deg) translateZ(900px);
+    }
+
+    .card:nth-child(5) {
+      transform: rotateY(144deg) translateZ(900px);
+    }
+
+    .card:nth-child(6) {
+      transform: rotateY(180deg) translateZ(900px);
+    }
+
+    .card:nth-child(7) {
+      transform: rotateY(216deg) translateZ(900px);
+    }
+
+    .card:nth-child(8) {
+      transform: rotateY(252deg) translateZ(900px);
+    }
+
+    .card:nth-child(9) {
+      transform: rotateY(288deg) translateZ(900px);
+    }
+
+    .card:nth-child(10) {
+      transform: rotateY(324deg) translateZ(900px);
+    }
+
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      border-radius: 32px;
+      box-shadow: 0 40px 120px rgba(0, 255, 136, 0.5);
+    }
+
+    .front,
+    .back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 32px;
+      overflow: hidden;
+    }
+
+    .front img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.9);
+    }
+
+    .title-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #00ff88;
+      font-size: 80px;
+      font-weight: 900;
+      letter-spacing: 8px;
+      text-shadow: 0 0 50px #000, 0 0 80px #00ff88;
+    }
+
+    .back {
+      transform: rotateY(180deg);
+      background: #000;
+    }
+
+    .back iframe {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+
+    .close-book {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 70px;
+      height: 70px;
+      background: #ff0044;
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 44px;
+      cursor: pointer;
+      z-index: 9999;
+      box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+      transition: 0.3s;
+      font-weight: bold;
+    }
+
+    .close-book:hover {
+      background: #ff3355;
+      transform: scale(1.15);
+    }
+
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .nav-btn {
+      padding: 22px 70px;
+      margin: 0 30px;
+      background: linear-gradient(90deg, #00ff88, #00aaff);
+      color: #000;
+      border: none;
+      border-radius: 60px;
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 15px 40px rgba(0, 255, 136, 0.5);
+      transition: all 0.4s;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-10px) scale(1.1);
+      box-shadow: 0 25px 60px rgba(0, 255, 136, 0.7);
+    }
+  </style>
+
+  <script>
+    let currentAngle = 0;
+    const angleStep = 36;
+    let isAnimating = false;
+
+    const rotate = (direction) => {
+      if (isAnimating) return;
+      isAnimating = true;
+      currentAngle += direction * angleStep;
+      document.getElementById('carousel').style.transform = `rotateY(${currentAngle}deg)`;
+      setTimeout(() => isAnimating = false, 1300);
+    };
+
+    // Buttons
+    document.getElementById('prev').onclick = () => rotate(1);
+    document.getElementById('next').onclick = () => rotate(-1);
+
+    // Keyboard
+    document.addEventListener('keydown', (e) => {
+      if (document.querySelector('.card.flipped')) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); rotate(1); }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); rotate(-1); }
+    });
+
+    // IMPORTANT: Now the wheel works only when hovering over the carousel; elsewhere the page scrolls normally!
+    const carousel3d = document.querySelector('.carousel-3d');
+
+    carousel3d.addEventListener('wheel', (e) => {
+      if (document.querySelector('.card.flipped')) return; // if the book is open, allow PDF scrolling
+
+      // We capture only the horizontal movement inside the carousel
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || Math.abs(e.deltaY) > 50) {
+        e.preventDefault();
+        const direction = e.deltaX > 0 || e.deltaY > 0 ? -1 : 1;
+        rotate(direction);
+      }
+      // If the scroll is vertical, the page scrolls normally (no preventDefault)
+    }, { passive: false });
+
+    // Open/close the book
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.classList.contains('close-book') || e.target.closest('.close-book')) {
+          card.classList.remove('flipped');
+          return;
+        }
+        card.classList.toggle('flipped');
+      });
+    });
+  </script>
+  <script>
+    // ===== Automatic image slider =====
+    let index = 0;
+    const slides = document.querySelectorAll('.about-slide');
+    if (slides.length > 0) {
+      setInterval(() => {
+        slides.forEach((img, i) => {
+          img.style.opacity = (i === index) ? '1' : '0';
+        });
+        index = (index + 1) % slides.length;
+      }, 3000); // change every 3 seconds
+    }
+  </script>
+  
+  <!-- ===================== MY TRADINGVIEW & SOCIAL LINKS ===================== -->
+  <section id="analysis" style="margin:100px auto 60px; max-width:1100px; padding:0 20px;">
+    <h2 style="text-align:center; color:#00ff88; font-size:36px; margin-bottom:50px; font-weight:700;">
+      My Community
+    </h2>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px,1fr)); gap:35px; margin-bottom:50px;">
+
+      <!-- My TradingView Ideas & Community -->
+      <div
+        style="background:rgba(22,27,34,0.95); border:2px solid #00ff88; border-radius:20px; padding:35px; text-align:center; box-shadow:0 15px 50px rgba(0,255,136,0.2);">
+        <h3 style="color:#00ff88; font-size:26px; margin-bottom:30px;">Join My Community</h3>
+
+        <div style="display:flex; flex-direction:column; gap:20px; font-size:18px;">
+          <a href="https://www.instagram.com/otamurod_lucas" target="_blank"
+            style="color:#fff; text-decoration:none; padding:15px; background:linear-gradient(45deg,#833ab4,#fd1d1d,#fcb045); border-radius:15px; font-weight:600; transition:0.3s;">
+            Instagram → @otamurod_lucas
+          </a>
+          <a href="https://t.me/+zogDTtodWSc0ZmNi" target="_blank"
+            style="color:#fff; text-decoration:none; padding:15px; background:#0088cc; border-radius:15px; font-weight:600; transition:0.3s;">
+            Telegram Group → Join Now
+          </a>
+          <a href="https://chat.whatsapp.com/BsENyULzaw27cPrgjFs1Xe" target="_blank"
+            style="color:#fff; text-decoration:none; padding:15px; background:#25d366; border-radius:15px; font-weight:600; transition:0.3s;">
+            WhatsApp → Join Channel
+          </a>
+          <a href="https://www.facebook.com/share/1AGFxZB96Z/" target="_blank"
+            style="color:#fff; text-decoration:none; padding:15px; background:#1877f2; border-radius:15px; font-weight:600; transition:0.3s;">
+            Facebook → Follow Page
+          </a>
+          <!-- Telefon  -->
+          <a href="tel:+8613057378305"
+            style="color:#fff; text-decoration:none; padding:18px; background:#ff6b35; border-radius:18px; font-weight:600; text-align:center;">
+            Call Me → +86 130 5737 8305
+          </a>
+          <!-- Email  -->
+          <a href="mailto:otamurodsuvonqulov@gmail.com"
+            style="color:#fff; text-decoration:none; padding:18px; background:#00c853; border-radius:18px; font-weight:600; text-align:center;">
+            Email
+          </a>
+        </div>
+      </div>
+
+      <!-- instagram box -->
+      <div
+        style="background:rgba(22,27,34,0.95); border:2px solid #00aaff; border-radius:20px; overflow:hidden; box-shadow:0 15px 50px rgba(0,170,255,0.15);">
+        <div style="padding:25px; text-align:center; background:linear-gradient(135deg,#667eea,#764ba2);">
+          <h3 style="color:white; font-size:26px; margin:0;">Latest from Instagram</h3>
+          <p style="color:#ddd; margin-top:8px; font-size:16px;">Daily signals, live trades & motivation</p>
+        </div>
+        <a href="https://www.instagram.com/otamurod_lucas" target="_blank">
+          <img src="d4d3c84038b076f877dde7d2581284b5.jpg" alt="Instagram @otamurod_lucas"
+            style="width:100%; height:auto; display:block;">
+        </a>
+      </div>
+    </div>
+
+    <!-- warning -->
+    <div
+      style="text-align:center; padding:30px; background:rgba(255,85,85,0.08); border:1px solid rgba(255,85,85,0.3); border-radius:18px; margin-top:20px;">
+      <p style="color:#ff6b6b; font-size:17px; margin:0; line-height:1.7;">
+        Warning: Trading involves high risk.<br>
+        All decisions are your own responsibility. We only share educational content and personal analysis.
+        ⚠️ Taking risks is up to you; we are not forcing you.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    © 2025 SOL Trading Hub — All Rights Reserved.
+  </footer>
+  <script>
+    // ===== STORAGE EVENT LISTENER =====
+    window.addEventListener('storage', (e) => {
+      const banner = document.getElementById('update-banner');
+      if (!banner) return;
+  
+      const showTopBanner = (text) => {
+        banner.textContent = text;
+        banner.style.display = 'block';
+        setTimeout(() => banner.style.display='none', 20000);
+      };
+  
+      if (e.key === 'latest_btc_analysis') {
+        const btcImg = document.getElementById('btc-img');
+        if (btcImg) { btcImg.src = e.newValue; btcImg.style.display='block'; }
+        showTopBanner('✅ BTC/USD analysis updated!');
+      }
+  
+      if (e.key === 'latest_xau_analysis') {
+        const xauImg = document.getElementById('xau-img');
+        if (xauImg) { xauImg.src = e.newValue; xauImg.style.display='block'; }
+        showTopBanner('✅ XAU/USD analysis updated!');
+      }
+    });
+  </script>
+
+</body>
+
+</html>

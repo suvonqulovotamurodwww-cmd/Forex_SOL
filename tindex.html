@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOL Trading Hub • Free Daily Analysis</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script>
+    // === AUTO ADMIN LOGIN (only works on your computer) ===
+    const ADMIN_USERNAME = "otamurod_lucas";
+
+    if (localStorage.getItem('current_sol_user') !== ADMIN_USERNAME) {
+      localStorage.setItem('current_sol_user', ADMIN_USERNAME);
+      localStorage.setItem('username', ADMIN_USERNAME);
+      localStorage.setItem('loggedin', 'true');
+      console.log("Auto logged in as admin: otamurod_lucas");
+      // Optional: uncomment next line if you want instant page refresh
+      // location.reload();
+    }
+  </script>
+  </script>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --accent: #00ff88;
+      --text: #e0e7ff;
+      --mute: #94a3b8;
+      --card: rgba(20, 25, 40, 0.95);
+      --gold: #ffd700;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at 10% 20%, rgba(0, 255, 136, 0.12), transparent 20%);
+    }
+
+    /* HEADER WITH LOGO */
+    header {
+      background: #0f1620;
+      padding: 30px 20px;
+      text-align: center;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .logo-img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 4px solid var(--accent);
+      box-shadow: 0 0 40px rgba(0, 255, 136, 0.4);
+      margin-bottom: 15px;
+      object-fit: contain;
+      background: #000;
+    }
+
+    header h1 {
+      font-size: 38px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      letter-spacing: 1px;
+
+    }
+
+    header p {
+      color: #aaa;
+      font-size: 18px;
+      margin-top: 8px;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .section-title {
+      text-align: center;
+      color: var(--accent);
+      font-size: 34px;
+      margin: 50px 0 30px;
+      font-weight: 700;
+    }
+
+    .latest-posts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 28px;
+      margin: 40px 0;
+    }
+
+    .post-card {
+      background: var(--card);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 255, 136, 0.25);
+      transition: all 0.4s ease;
+    }
+
+    .post-card:hover {
+      transform: translateY(-15px);
+      box-shadow: 0 25px 50px rgba(0, 255, 136, 0.25);
+      border-color: var(--accent);
+    }
+
+    .post-card img {
+      width: 100%;
+      height: 280px;
+      object-fit: contain;
+      background: #000;
+      padding: 10px;
+    }
+
+    .post-info {
+      padding: 20px;
+      text-align: center;
+    }
+
+    .post-info h3 {
+      color: var(--accent);
+      font-size: 20px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .post-info p {
+      color: var(--mute);
+      font-size: 14px;
+    }
+
+    /* VIP CALL-TO-ACTION */
+    .vip-cta {
+      text-align: center;
+      margin: 100px 0;
+      padding: 60px 30px;
+      background: linear-gradient(135deg, rgba(0, 255, 136, 0.12), rgba(255, 215, 0, 0.08));
+      border-radius: 30px;
+      border: 3px dashed var(--accent);
+    }
+
+    .vip-cta h2 {
+      font-size: 42px;
+      color: var(--accent);
+      margin-bottom: 20px;
+      font-weight: 800;
+    }
+
+    .vip-cta p {
+      font-size: 22px;
+      color: #ddd;
+      margin-bottom: 35px;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .vip-btn {
+      background: var(--accent);
+      color: #000;
+      padding: 20px 60px;
+      border-radius: 50px;
+      font-size: 24px;
+      font-weight: bold;
+      text-decoration: none;
+      display: inline-block;
+      box-shadow: 0 15px 40px rgba(0, 255, 136, 0.5);
+      transition: all 0.3s;
+    }
+
+    .vip-btn:hover {
+      background: #00ffaa;
+      transform: scale(1.1);
+      box-shadow: 0 20px 50px rgba(0, 255, 136, 0.6);
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px;
+      color: var(--mute);
+      font-size: 15px;
+      border-top: 1px solid rgba(0, 255, 136, 0.15);
+      margin-top: 80px;
+    }
+
+    /* Live chart */
+    .trading-charts-section {
+      margin: 50px auto;
+      width: 90%;
+      max-width: 1100px;
+    }
+
+    .trading-charts-section h2 {
+      color: #00ff88;
+      text-align: center;
+      font-size: 36px;
+      margin-bottom: 30px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #00ff88, #00aaff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .trading-chart-wrapper {
+      background-color: #161b22;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 0 25px rgba(0, 255, 136, 0.2);
+      margin-bottom: 40px;
+      border: 1px solid rgba(0, 255, 136, 0.3);
+    }
+
+    .trading-chart-wrapper h3 {
+      color: #00ff88;
+      text-align: center;
+      margin-bottom: 15px;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .trading-chart-wrapper iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* For mobile phone */
+    @media (max-width: 768px) {
+      .trading-chart-wrapper iframe {
+        height: 480px;
+      }
+
+      .trading-charts-section h2 {
+        font-size: 30px;
+      }
+    }
+
+    /*  FULLSCREEN  */
+    .analysis-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.98);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .analysis-overlay.show {
+      display: flex;
+    }
+
+    .analysis-overlay img {
+      max-width: 95%;
+      max-height: 95vh;
+      border-radius: 16px;
+      box-shadow: 0 0 80px rgba(0, 255, 136, 0.6);
+      border: 3px solid var(--accent);
+      transition: transform 0.4s ease;
+    }
+
+    .analysis-overlay img:hover {
+      transform: scale(1.02);
+    }
+
+    .close-fullscreen {
+      position: absolute;
+      top: 25px;
+      right: 30px;
+      width: 50px;
+      height: 50px;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 50%;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 40px rgba(0, 255, 136, 0.7);
+      z-index: 10000;
+    }
+
+    .close-fullscreen:hover {
+      background: #00ffaa;
+      transform: scale(1.15);
+    }
+
+    /* press the picture  */
+    .post-card img {
+      cursor: zoom-in;
+      transition: transform 0.3s ease;
+    }
+
+    .post-card img:hover {
+      transform: scale(1.05);
+    }
+
+    .notify {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: rgba(0, 0, 0, 0.75);
+      padding: 14px 20px;
+      border-radius: 10px;
+      border: 1px solid #00ff88;
+      color: white;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all .4s ease;
+      z-index: 999999;
+      max-width: 300px;
+      font-size: 16px;
+    }
+
+    .notify.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<!-- for FULLSCREEN  OVERLAY -->
+<div class="analysis-overlay" id="fullscreenOverlay" onclick="closeFullscreen()">
+  <button class="close-fullscreen" onclick="closeFullscreen()">×</button>
+  <img id="fullscreenImage" src="" alt="Full Analysis">
+</div>
+
+<body>
+  <div class="notify" id="notifyBox"></div>
+
+  <script>
+    if (!localStorage.getItem('current_sol_user')) {
+      location.href = 'tlogin.html';
+    }
+  </script>
+  <header>
+    <img src="bull-bear-trading-2048x2048-13849.png" alt="SOL Trading Hub Logo" class="logo-img">
+    <h1>SOL Trading Hub</h1>
+    <p>Free Daily BTC & XAU/USD Analysis</p>
+    <div id="authSection" style="margin-top:20px;"></div>
+  </header>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const authSection = document.getElementById('authSection');
+      const currentUser = localStorage.getItem('current_sol_user');
+
+      if (currentUser) {
+        authSection.innerHTML = `
+          <a href="#" id="logoutLink" style="
+            color:#ff5555; 
+            font-weight:bold; 
+            font-size:18px; 
+            text-decoration:none; 
+            padding:12px 32px; 
+            background:rgba(255,85,85,0.15); 
+            border:2px solid #ff5555; 
+            border-radius:50px; 
+            transition:all 0.3s ease;
+            display:inline-block;
+          " onmouseover="this.style.background='rgba(255,85,85,0.3)'; this.style.transform='translateY(-2px)'"
+            onmouseout="this.style.background='rgba(255,85,85,0.15)'; this.style.transform='translateY(0)'">
+            Logout
+          </a>
+        `;
+
+        document.getElementById('logoutLink').addEventListener('click', function (e) {
+          e.preventDefault();
+          if (confirm("Are you sure you want to log out?")) {
+            localStorage.removeItem('current_sol_user');
+            location.href = 'tlogin.html';
+          }
+        });
+      }
+    });
+  </script>
+  <!-- LIVE CHARTS  -->
+  <div class="trading-charts-section">
+    <h2>Live Market Charts</h2>
+
+    <!-- BTC/USD Chart -->
+    <div class="trading-chart-wrapper">
+      <h3>BTC/USD • Live Chart</h3>
+      <iframe
+        src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_btcusd&symbol=BITSTAMP%3ABTCUSD&interval=15&theme=dark&style=1&locale=en"></iframe>
+    </div>
+
+    <!-- XAU/USD Chart -->
+    <div class="trading-chart-wrapper">
+      <h3>XAU/USD • Live Chart</h3>
+      <iframe
+        src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_xauusd&symbol=OANDA%3AXAUUSD&interval=15&theme=dark&style=1&locale=en"></iframe>
+    </div>
+  </div>
+  <div class="container">
+
+    <h2 class="section-title">Latest BTC & XAU/USD Analysis</h2>
+
+    <div class="latest-posts" id="latestPosts">
+      <div style="grid-column:1/-1;text-align:center;color:#666;padding:80px;font-size:18px;">
+        Loading latest analysis...
+      </div>
+    </div>
+
+    <!-- VIP UPGRADE SECTION -->
+    <div class="vip-cta">
+      <h2>UNLOCK FULL ACCESS WITH VIP</h2>
+      <p>Live Market Hours • Real-time News Feed • 50+ Premium Trading Books • Exclusive Signals</p>
+      <a href="tvip.html" class="vip-btn">UPGRADE TO VIP – Only $10/month</a>
+    </div>
+
+  </div>
+  <script>
+    // Load latest BTC and XAU/USD analysis
+    const btcPosts = JSON.parse(localStorage.getItem('btc_posts') || '[]');
+    const xauPosts = JSON.parse(localStorage.getItem('xau_posts') || '[]');
+
+    const container = document.getElementById('latestPosts');
+    container.innerHTML = '';
+
+    const latestBTC = btcPosts[0];
+    const latestXAU = xauPosts[0];
+
+    if (!latestBTC && !latestXAU) {
+      container.innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;color:#666;padding:120px;font-size:20px;">
+          No analysis uploaded yet.<br><br>
+          Come back soon for fresh signals!
+        </div>`;
+    } else {
+      if (latestBTC) container.innerHTML += createPostCard(latestBTC, "BTC/USD • Latest Analysis");
+      if (latestXAU) container.innerHTML += createPostCard(latestXAU, "XAU/USD • Latest Analysis");
+    }
+
+    // Fullscreen functions
+    function openFullscreen(src) {
+      const overlay = document.getElementById('fullscreenOverlay');
+      const fullImg = document.getElementById('fullscreenImage');
+      fullImg.src = src;
+      overlay.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeFullscreen() {
+      document.getElementById('fullscreenOverlay').classList.remove('show');
+      document.body.style.overflow = 'auto';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeFullscreen();
+    });
+  </script>
+
+  <script>
+    // Real-time update when new analysis is uploaded from tprofile.html
+    function updateLatestAnalysis() {
+      const btcPosts = JSON.parse(localStorage.getItem('btc_posts') || '[]');
+      const xauPosts = JSON.parse(localStorage.getItem('xau_posts') || '[]');
+      const container = document.getElementById('latestPosts');
+
+      container.innerHTML = '';
+
+      const latestBTC = btcPosts[0];
+      const latestXAU = xauPosts[0];
+
+      if (!latestBTC && !latestXAU) {
+        container.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#666;padding:120px;font-size:20px;">
+          No analysis available yet.<br><br>Check back soon for new signals!
+        </div>`;
+        return;
+      }
+
+      if (latestBTC) container.innerHTML += createPostCard(latestBTC, "BTC/USD • Latest Analysis");
+      if (latestXAU) container.innerHTML += createPostCard(latestXAU, "XAU/USD • Latest Analysis");
+
+      // Show exact notification: BTC or XAU updated
+      const lastUpdated = localStorage.getItem('last_updated_analysis');
+      if (lastUpdated) {
+        const message = lastUpdated === 'BTC'
+          ? 'BTC/USD analysis updated!'
+          : 'XAU/USD analysis updated!';
+        notify(message);
+        localStorage.removeItem('last_updated_analysis');
+      } else {
+        notify("Latest analysis loaded");
+      }
+    }
+
+    function createPostCard(post, title) {
+      const date = new Date(post.date);
+      const formatted = date.toLocaleDateString('en-GB', {
+        day: 'numeric', month: 'short', year: 'numeric'
+      }) + ', ' + date.toLocaleTimeString('en-GB', {
+        hour: '2-digit', minute: '2-digit'
+      });
+
+      return `
+        <div class="post-card">
+          <img src="${post.img}" alt="Analysis" onclick="openFullscreen('${post.img}')">
+          <div class="post-info">
+            <h3>${title}</h3>
+            <p>${formatted}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function notify(msg) {
+      const box = document.getElementById("notifyBox");
+      box.textContent = msg;
+      box.classList.add("show");
+      setTimeout(() => box.classList.remove("show"), 3000);
+    }
+
+    // Auto update on page load and when storage changes
+    document.addEventListener('DOMContentLoaded', updateLatestAnalysis);
+    window.addEventListener('storage', updateLatestAnalysis);
+    window.addEventListener('focus', updateLatestAnalysis);
+    setInterval(updateLatestAnalysis, 3000);
+  </script>
+  <footer>
+    © 2025 SOL Trading Hub • Professional Trading Community • @otamurodsuvonqulov22
+  </footer>
+
+
+</body>
+
+</html>
